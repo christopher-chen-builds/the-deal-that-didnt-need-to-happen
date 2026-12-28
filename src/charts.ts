@@ -1,11 +1,29 @@
-import { base, evaluate, paths, type Inputs, type Path, type Result } from './model.js'
+import { base, evaluate, paths, tolerance, type Inputs, type Path, type Result } from './model.js'
 
 const ns = 'http://www.w3.org/2000/svg'
 const colors = { Build: '#375ea1', Partner: '#087569', Buy: '#c84519', 'Walk away': '#303c37' }
 export const symbols = { Build: '■', Partner: '●', Buy: '◆', 'Walk away': '—' }
 export const original = evaluate(base)
-export const amount = (n: number, digits = 2) =>
-  (n < -1e-9 ? '−' : '') + '$' + Math.abs(n).toFixed(digits) + 'm'
+// Show small balances in dollars so a real gain or loss never reads as zero.
+export function amount(n: number) {
+  const value = Math.abs(n)
+  if (value <= tolerance) return '$0.00m'
+  const prefix = n < 0 ? '−$' : '$'
+  if (value < .005) {
+    const dollars = value * 1e6
+    return prefix + (dollars < 1 ? dollars.toFixed(3) : Math.round(dollars).toLocaleString('en-US'))
+  }
+  return prefix + (Math.round(value * 100 + 1e-10) / 100).toFixed(2) + 'm'
+}
+
+// The reconciliation table stays in millions, including near zero.
+export function tableValue(n: number) {
+  const value = Math.abs(n)
+  if (value <= tolerance) return '0.000'
+  const digits = value < .0005 ? 1 - Math.floor(Math.log10(value)) : 3
+  const scale = 10 ** digits
+  return (n < 0 ? '−' : '') + (Math.round(value * scale + 1e-10) / scale).toFixed(digits)
+}
 
 function drawing(host: HTMLElement, height: number, label: string) {
   const width = host.clientWidth

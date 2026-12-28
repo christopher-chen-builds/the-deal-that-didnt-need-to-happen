@@ -25,7 +25,7 @@
       <div>
         <p class="eyebrow"><span></span> A fictional case <b>/</b> 5 years <b>/</b> USD millions</p>
         <h1>The Deal That <em>Didn’t Need to Happen</em></h1>
-        <p class="deck">A design software company needs a rendering module. Which route creates the most value?</p>
+        <p class="deck">Can a designer swap oak for walnut and show the client a new render during the meeting?</p>
       </div>
       <img src="./module.svg" alt="" width="310" height="150">
     </div>
@@ -33,7 +33,7 @@
     <section id="ballot" aria-labelledby="question">
       <div class="choice">
         <h2 id="question" tabindex="-1">What would you do?</h2>
-        <p>Make a pick to reveal the discounted cash flows.</p>
+        <p>Your design app exports files to a separate renderer. Pick a route to see what an in-app preview could earn.</p>
         <div id="votes"></div>
       </div>
       <div class="timeline">
@@ -61,7 +61,7 @@
           <div id="quick"></div>
           <button id="more" aria-controls="extra" aria-expanded="false">All assumptions <span aria-hidden="true">＋</span></button>
           <div id="extra" hidden></div>
-          <p class="pinhelp">Pin a value to keep it across scenarios.</p>
+          <p class="pinhelp" id="pinhelp" aria-live="polite">Pin a value to keep it across scenarios.</p>
         </aside>
         <div class="threshold">
           <div><h3 class="eyebrow">Break-even price</h3><strong id="ceiling"></strong></div>
@@ -73,6 +73,7 @@
           <h2>Where the decision changes</h2>
           <p>Each cell shows the highest expected net present value (NPV) at that price and integration delay. Select a cell to try it. Use arrow keys to move between cells.</p>
           <p id="window"></p>
+          <p id="decision"></p>
         </div>
         <div class="mapwrap">
           <div id="map" role="group" aria-label="Purchase price by integration delay. Navigate with arrow keys."></div>
@@ -95,12 +96,15 @@
       <div class="methodtext">
         <div>
           <h3>Original case</h3>
+          <p>Today a designer exports the room, opens another tool and rebuilds the lighting after each revision. The team wants to sell live previews as a paid add-on. The hard part is preserving materials and shadows when a designer changes a finish.</p>
           <p>Every amount is fictional, in millions of US dollars. All routes are incremental to walking away at zero. The horizon ends after 60 month-end payments.</p>
-          <p><b>Build</b> costs 4.8 at month 0. From month 13 it earns 0.30 a month with a 75% chance of success.</p>
-          <p><b>Partner</b> costs 0.8 now. From month 3 it keeps 55% of 0.30 in monthly distributable contribution, with 90% success. The 45% share applies to contribution after costs, not sales.</p>
-          <p><b>Buy</b> costs 8 plus 1.2 for integration now. Standalone cash of 0.10 starts at month 1 in both outcomes. From month 5 integration adds 0.25 a month with 80% success. Only that extra benefit is at risk.</p>
+          <p><b>Build</b> costs 4.8 at month 0. The graphics team needs a year to build a renderer that reads the app’s scene files. From month 13 it earns 0.30 a month with a 75% chance of success.</p>
+          <p><b>Partner</b> costs 0.8 now. A vendor already has a plug-in. From month 3 the team keeps 55% of 0.30 in monthly distributable contribution, with 90% success. The 45% share applies to contribution after costs, not sales.</p>
+          <p><b>Buy</b> costs 8 plus 1.2 for integration now. The seller has a subscription business. Standalone cash of 0.10 starts at month 1 in both outcomes. From month 5 integration adds 0.25 a month with 80% success. Only that extra benefit is at risk.</p>
         </div>
         <div>
+          <h3>What could change the decision?</h3>
+          <p>Test the plug-in against a furnished room before signing. In the original case, Partner still leads if the vendor takes 61% to cover computing costs. At 62%, Buy pulls ahead. If a prototype already handles the scene files, try In-house advantage. If few studios will pay for previews, try Low demand.</p>
           <h3>Calculation</h3>
           <p>Use an effective annual rate of 12%. The monthly rate is (1 + annual rate) raised to 1/12, minus 1. Multiply contingent cash by its success probability. Divide each month’s expected cash by (1 + monthly rate) raised to that month’s number. Add these present values and subtract upfront costs once.</p>
           <p>A delay of 12 means the first payment is in month 13. Demand scales all monthly cash, including standalone cash. Costs stay fixed. The break-even price subtracts integration cost and the best competing NPV, including zero, from the value of both Buy cash streams.</p>

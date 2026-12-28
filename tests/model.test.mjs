@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { base, cases, evaluate, keys, limits, paths } from '../dist/model.js'
+import { base, cases, evaluate, keys, limits, paths, reversalPrice } from '../dist/model.js'
+import { amount, tableValue } from '../dist/charts.js'
 const snapshots = JSON.parse(readFileSync('tests/snapshots.json'))
 const near = (a, b) => assert.ok(Math.abs(a-b) < 1e-9, `${a} != ${b}`)
 for (const [name, {inputs, expected}] of Object.entries(snapshots)) {
@@ -54,4 +55,52 @@ test('delay costs, weighted branches, distinct outcomes and invalid inputs', () 
       assert.throws(()=>evaluate({...base,[k]:value}),RangeError)
     }
   }
+})
+
+test('the price to try is a feasible slider stop strictly across the threshold', () => {
+  const ceiling=evaluate(base).threshold
+  near(ceiling,6.01799982313644)
+  near(reversalPrice(ceiling,8),6)
+  near(reversalPrice(ceiling,5),6.05)
+  near(reversalPrice(6+1e-14,8),5.95)
+  near(reversalPrice(6-1e-14,5),6.05)
+  assert.equal(reversalPrice(-1,8),null)
+  assert.equal(reversalPrice(0,8),null)
+  assert.equal(reversalPrice(18,5),null)
+  for(const change of Object.values(cases)) {
+    const input={...base,...change}
+    const r=evaluate(input)
+    const price=reversalPrice(r.threshold,input.price)
+    if (price===null) continue
+    const other=evaluate({...input,price})
+    assert.notEqual(r.winners.includes('Buy'),other.winners.includes('Buy'))
+    near(other.threshold,r.threshold)
+  }
+})
+
+test('demand, partner share and integration timing can each reverse the choice', () => {
+  const first=change=>evaluate({...base,...change}).winners[0]
+  assert.equal(first({share:61}),'Partner')
+  assert.equal(first({share:62}),'Buy')
+  assert.equal(first({demand:12}),'Walk away')
+  assert.equal(first({demand:13}),'Partner')
+  assert.equal(first({price:5,synergyDelay:9}),'Buy')
+  assert.equal(first({price:5,synergyDelay:10}),'Partner')
+  const weak=evaluate({...base,demand:8,price:0})
+  assert.deepEqual(weak.winners,['Walk away'])
+  near(weak.threshold,weak.scores.Buy)
+  const zero=evaluate({...base,price:0,rate:0,demand:20,partnerChance:0,buyChance:0})
+  assert.equal(zero.threshold,0)
+  assert.deepEqual(zero.winners,['Buy','Walk away'])
+})
+
+test('round symmetrically and distinguish small losses from floating-point residue', () => {
+  assert.equal(amount(-1e-14),'$0.00m')
+  assert.equal(amount(-.0003896),'−$390')
+  assert.equal(amount(.0034),'$3,400')
+  assert.equal(amount(.00000002),'$0.020')
+  assert.equal(amount(-1.005),'−$1.01m')
+  assert.equal(tableValue(-.0003896),'−0.00039')
+  assert.equal(tableValue(-.0005),'−0.001')
+  assert.equal(tableValue(-1e-14),'0.000')
 })

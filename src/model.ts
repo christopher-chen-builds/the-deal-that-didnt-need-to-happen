@@ -1,6 +1,7 @@
 export const paths = ['Build', 'Partner', 'Buy', 'Walk away'] as const
 export type Path = typeof paths[number]
 export const horizon = 60
+export const tolerance = 1e-9
 
 // Percentages use whole percentage points. Delays count full months before launch.
 export const limits = {
@@ -41,7 +42,7 @@ export interface Outcome {
 }
 export function leaders(scores: Record<Path, number>): Path[] {
   const high = Math.max(...paths.map(p => scores[p]))
-  return paths.filter(p => high - scores[p] < 1e-9)
+  return paths.filter(p => high - scores[p] <= tolerance)
 }
 
 export function evaluate(input: Inputs) {
@@ -69,7 +70,8 @@ export function evaluate(input: Inputs) {
   }
   const scores = { Build: rows.Build.npv, Partner: rows.Partner.npv, Buy: rows.Buy.npv, 'Walk away': 0 }
   const bestOther = Math.max(scores.Build, scores.Partner, 0)
-  const threshold = rows.Buy.fixed + rows.Buy.benefit - input.integration - bestOther
+  const ceiling = rows.Buy.fixed + rows.Buy.benefit - input.integration - bestOther
+  const threshold = Math.abs(ceiling) <= tolerance ? 0 : ceiling
   const lost = (delay: number, cash: number, chance: number) =>
     discount.slice(1, delay + 1).reduce((s, d) => s + d * cash * scale * chance / 100, 0)
   return { rows, scores, winners: leaders(scores), threshold, monthly,
@@ -77,3 +79,14 @@ export function evaluate(input: Inputs) {
     synergyLost: lost(input.synergyDelay, input.synergy, input.buyChance) }
 }
 export type Result = ReturnType<typeof evaluate>
+
+// Cross the true indifference point by at least one tolerance unit. The rounded
+// display price can fall between slider stops or coincide with the current ask.
+export function reversalPrice(threshold: number, price: number) {
+  const [min,max,step] = limits.price
+  const next = price > threshold + tolerance
+    ? Math.ceil((threshold - tolerance) / step) - 1
+    : Math.floor((threshold + tolerance) / step) + 1
+  const target = Number((next * step).toFixed(2))
+  return target >= min && target <= max ? target : null
+}

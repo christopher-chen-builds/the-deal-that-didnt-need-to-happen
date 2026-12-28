@@ -1,5 +1,5 @@
-import {base, cases, evaluate, keys, limits, paths, type Inputs, type Key, type Path} from './model.js'
-import {amount, original, plot, symbols, timeline} from './charts.js'
+import {base, cases, evaluate, keys, limits, paths, reversalPrice, tolerance, type Inputs, type Key, type Path} from './model.js'
+import {amount, original, plot, symbols, tableValue, timeline} from './charts.js'
 
 function byId<T extends HTMLElement = HTMLElement>(id: string) { return document.getElementById(id) as T }
 function make<K extends keyof HTMLElementTagNameMap>(tag: K, content = '', cls = '') {
@@ -47,7 +47,12 @@ for (const p of paths) {
   byId('votes').append(button)
 }
 for (const name of Object.keys(cases)) preset.add(new Option(name,name))
+// Keep the real preset selectable after edits, including edits made via the map.
+const custom = new Option('', '')
+custom.disabled = custom.hidden = true
+preset.add(custom)
 function load(name:string) {
+  if (!Object.hasOwn(cases,name)) return
   scenario=name
   const next = {...base,...cases[name]}
   for(const k of keys) if(!pins.has(k)) input[k]=next[k]
@@ -109,9 +114,12 @@ for(const k of keys) {
 function controls() {
   const values={...base,...cases[scenario]}
   const edited=keys.some(k=>input[k]!==values[k])
-  preset.value=scenario
-  preset.selectedOptions[0].textContent=scenario+(edited?' · edited':'')
-  for(const opt of preset.options) if(!opt.selected) opt.textContent=opt.value
+  custom.textContent=scenario+' · edited'
+  custom.hidden=!edited
+  preset.value=edited?'':scenario
+  byId('pinhelp').textContent=pins.size
+    ? 'Pinned across scenarios · '+[...pins].map(k=>labels[k]+' '+format(k,input[k])).join(', ')+'. Sliders and map selections update pins.'
+    : 'Pin a value to keep it across scenarios.'
   for(const k of keys) {
     const slider=byId<HTMLInputElement>(k)
     slider.value=String(input[k])
@@ -163,7 +171,7 @@ function drawMap() {
   let lo=-1, hi=61
   while(hi-lo>1) {
     const mid=Math.floor((hi+lo)/2)
-    if (evaluate({...input,synergyDelay:mid}).threshold >= input.price-1e-9) lo=mid
+    if (evaluate({...input,synergyDelay:mid}).threshold >= input.price-tolerance) lo=mid
     else hi=mid
   }
   byId('window').textContent='At '+amount(input.price)+', '+(lo<0?
@@ -188,8 +196,15 @@ for(const p of paths) key.append(make('span',initials[p]+'  '+(p==='Buy'?'Acquir
 key.append(make('span','= Tie'))
 byId('mapNote').after(key)
 
-function gap(n:number) {
-  return n>1e-9 && n<.005 ? 'less than $0.005m' : amount(n)
+function explainPrice(threshold:number, rival:string) {
+  const diff=threshold-input.price
+  if (threshold<0) return 'Even for free, Buy trails '+rival+' by '+amount(-threshold)+'. The seller would need to pay that much to tie.'
+  if (Math.abs(diff)<=tolerance) return 'At '+amount(input.price)+', Buy ties '+rival+'. The current price is exactly break-even.'
+  const target=reversalPrice(threshold,input.price)
+  const comparison='Buy '+(diff>0?'beats ':'trails ')+rival+' by '+amount(Math.abs(diff))+'. '
+  if (target===null) return comparison+(threshold===0?'Only a free acquisition can tie.':'Buy never falls behind within this price range.')
+  const next=diff>0?rival:'Buy'
+  return comparison+'At '+amount(target)+', '+next+(next.includes(' & ')?' share the lead.':' takes the lead.')
 }
 
 function render() {
@@ -201,20 +216,25 @@ function render() {
   const tie=result.winners.length>1
   const subject=make('em',tie?result.winners.join(' & '):first,tie?'':first.split(' ')[0])
   headline.replaceChildren(subject,tie?' tie at '+amount(result.scores[first]):
-    ' leads by '+gap(result.scores[first]-result.scores[second]))
+    ' leads by '+amount(result.scores[first]-result.scores[second]))
   const changed=plot(byId('plot'),input,result)
   const guide=byId('original')
   guide.classList.toggle('ghost',!!changed.length)
   guide.textContent=changed.length?'Original '+changed.map(p=>p+' '+amount(original.scores[p])).join('  ·  '):
     'Launch markers show the first active month. Walk away stays at zero.'
-  const diff=result.threshold-input.price
-  const rival=order.find(p=>p!=='Buy')!
-  byId('ceiling').textContent=amount(result.threshold,Math.abs(result.threshold)<.005?5:2)
-  byId('live').textContent=headline.textContent+' · Break-even '+amount(result.threshold)
-  byId('explain').textContent=result.threshold<0?
-    'Even at a zero price, buying trails '+rival+' by '+gap(-result.threshold)+'. The seller would have to pay the difference.':
-    'Buy ties '+rival+' at this price. '+(Math.abs(diff)<1e-9?'The current price is exactly break-even.':
-      'The '+amount(input.price)+' asking price is '+gap(Math.abs(diff))+(diff>0?' below':' above')+' that point.')
+  const rivals=order.filter(p=>p!=='Buy')
+  const best=rivals.filter(p=>result.scores[rivals[0]]-result.scores[p]<=tolerance)
+  const ceiling=amount(result.threshold)
+  byId('ceiling').textContent=ceiling
+  byId('live').textContent=headline.textContent+' · Break-even '+ceiling
+  byId('explain').textContent=explainPrice(result.threshold,best.join(' & '))
+  const reason: Record<Path,string>={
+    Partner:'The plug-in can ship in month 3. Keeping '+(100-input.share)+'% of the contribution covers the $0.80m setup cost and puts Partner ahead.',
+    Buy:'The renderer already has paying subscribers. Their cash continues even if the in-app preview never ships.',
+    Build:'An in-house renderer keeps the full contribution. The remaining '+(60-input.buildDelay)+' paying months on success justify the engineering cost.',
+    'Walk away':'Keeping the export workflow avoids a loss. Even '+second+', the best remaining option, would lose '+amount(-result.scores[second])+'.'
+  }
+  byId('decision').textContent=tie?'These routes have the same expected value. Compare the failure outcomes below before choosing.':reason[first]
   drawMap()
   byId('money').replaceChildren()
   for(const p of paths) {
@@ -225,14 +245,15 @@ function render() {
     row.append(name)
     const fields=[r.cost,r.fixed,r.benefit,r.npv,r.success,r.failure]
     fields.forEach((n,i)=>{
-      const cell=make('td', (Math.abs(n)<.0005?0:n).toFixed(3).replace('-','−'))
+      const cell=make('td',tableValue(n))
       cell.dataset.label=document.querySelectorAll('thead th')[i+1].textContent!
       row.append(cell)
     })
     byId('money').append(row)
   }
   byId('basis').textContent='60 months · '+input.rate+'% annual discount · '+(result.monthly*100).toFixed(4)+'% monthly · '+input.demand+'% demand'
-  byId('delay').textContent='Compared with starting in month 1, waiting '+input.buildDelay+' months to build forgoes '+amount(result.buildLost)+' in expected present value. Waiting '+input.synergyDelay+' months for integration forgoes '+amount(result.synergyLost)+' in synergy. Standalone cash still begins in month 1.'
+  const wait=(n:number)=>n+' month'+(n===1?'':'s')
+  byId('delay').textContent='Compared with a month 1 launch, the build delay ('+wait(input.buildDelay)+') costs '+amount(result.buildLost)+' in expected present value. The integration delay ('+wait(input.synergyDelay)+') costs '+amount(result.synergyLost)+' in synergy. Standalone cash starts in month 1.'
 }
 new IntersectionObserver(([entry])=>{
   byId('live').classList.toggle('active',entry.boundingClientRect.bottom<0)

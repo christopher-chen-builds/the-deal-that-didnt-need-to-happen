@@ -1,6 +1,6 @@
 # The Deal That Didn’t Need to Happen
 
-A design software company needs a rendering module. Vote to build, partner, buy or walk away, then see what each choice earns over five years. An independent experiment by Christopher Chen.
+A client wants to see the kitchen in walnut. The designer has to export the room and rebuild the lighting in another tool. Should the software team build a live preview, license a plug-in, buy a renderer with paying subscribers or keep the existing workflow? An independent experiment by Christopher Chen.
 
 ![At a $5m purchase price, Buy finishes at $6.69m and beats Partner by $1.02m. A dashed line shows the original $3.69m Buy outcome.](docs/desktop.png)
 
@@ -20,9 +20,19 @@ Open the printed loopback address. The server chooses a free port and serves the
 
 ## Try a reversal
 
-Pick Partner. Lower the purchase price from $8m to $5m and compare the new path with the dashed original. Pin the price and switch to Expensive integration. Pins carry across presets, while direct edits and map selections change the selected values. Restore original clears pins. Start over returns to the vote.
+Pick Partner. Lower the purchase price from $8m to $5m and compare the new path with the dashed original. Pin the price and switch to Expensive integration. The $5m price stays pinned. The integration bill rises to $5m and Partner wins again. Direct edits and map selections update pinned values. Reselect a preset to reset only the unpinned inputs. Restore original clears all pins. Start over returns to the vote.
 
 The map samples seven prices and nine integration delays. Arrow keys move among cells and Enter applies one. The text beside it checks the full range of whole-month delays at the current price. All assumptions includes the discount rate and success probabilities.
+
+## What would overturn the result?
+
+Change one assumption at a time from the original case.
+
+- **Price.** The ceiling rounds to $6.02m. The slider moves in $0.05m steps. Buy wins at $6.00m and Partner wins at $6.05m. At a $5m price, delaying integration from nine to ten months hands the lead back to Partner.
+- **Vendor terms.** Partner wins at a 61% vendor share. At 62%, the team keeps too little of each preview subscription and Buy wins.
+- **Demand.** At 12% of forecast, even the cheapest launch loses money. At 13%, Partner clears zero. The Low demand preset goes further to 8%, where even a free acquisition cannot cover integration.
+
+The headline compares the top two choices. The price explanation always compares Buy with the best other choice. Those gaps differ when Buy finishes third or fourth.
 
 ## Reproduce the original case
 
