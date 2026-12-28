@@ -98,7 +98,9 @@ input[type=range]::-moz-range-thumb { background:var(--thumb); height:17px; widt
 #map .Buy { background:#f8dbc7; color:#97330e }
 #map .Build { background:#d9e4f1; color:#254d8e }
 #map .Partner { background:#cbe5d9; color:#085a4e }
-#map [aria-pressed=true],#map button:hover { border:2px solid var(--ink) }
+#map [aria-pressed=true] { border:2px solid var(--ink) }
+#map button:hover { text-decoration:underline; text-underline-offset:3px }
+.chapter #window { color:var(--ink); font:italic 22px/1.35 var(--serif); margin-top:20px; max-width:34ch }
 #mapNote { margin:13px 0 }
 .mapkey { gap:9px 20px; flex-wrap:wrap; font-weight:600 }
 .ledger { padding:36px 0 }

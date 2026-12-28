@@ -159,6 +159,19 @@ for (const price of prices) {
 grid.append(make('span'))
 for (const t of delays) grid.append(make('span',String(t)))
 function drawMap() {
+  // Synergy is nonnegative, so an extra month can never improve the Buy result.
+  let lo=-1, hi=61
+  while(hi-lo>1) {
+    const mid=Math.floor((hi+lo)/2)
+    if (evaluate({...input,synergyDelay:mid}).threshold >= input.price-1e-9) lo=mid
+    else hi=mid
+  }
+  byId('window').textContent='At '+amount(input.price)+', '+(lo<0?
+    'even immediate integration leaves Buy behind.':lo===60?
+    'Buy stays competitive even with no synergy in five years.':lo===0?
+    'Buy needs synergy in month 1 to match or beat the alternatives.':
+    'Buy can match or beat every alternative with up to '+lo+' month'+(lo===1?'':'s')+' of integration delay.')
+
   for(const {btn,delay,price} of cells) {
     const {winners}=evaluate({...input,price,synergyDelay:delay})
     const winner=winners[0]
@@ -175,6 +188,10 @@ for(const p of paths) key.append(make('span',initials[p]+'  '+(p==='Buy'?'Acquir
 key.append(make('span','= Tie'))
 byId('mapNote').after(key)
 
+function gap(n:number) {
+  return n>1e-9 && n<.005 ? 'less than $0.005m' : amount(n)
+}
+
 function render() {
   controls()
   const result=evaluate(input)
@@ -184,7 +201,7 @@ function render() {
   const tie=result.winners.length>1
   const subject=make('em',tie?result.winners.join(' & '):first,tie?'':first.split(' ')[0])
   headline.replaceChildren(subject,tie?' tie at '+amount(result.scores[first]):
-    ' leads by '+amount(result.scores[first]-result.scores[second]))
+    ' leads by '+gap(result.scores[first]-result.scores[second]))
   const changed=plot(byId('plot'),input,result)
   const guide=byId('original')
   guide.classList.toggle('ghost',!!changed.length)
@@ -192,12 +209,12 @@ function render() {
     'Launch markers show the first active month. Walk away stays at zero.'
   const diff=result.threshold-input.price
   const rival=order.find(p=>p!=='Buy')!
-  byId('ceiling').textContent=amount(result.threshold)
+  byId('ceiling').textContent=amount(result.threshold,Math.abs(result.threshold)<.005?5:2)
   byId('live').textContent=headline.textContent+' · Break-even '+amount(result.threshold)
   byId('explain').textContent=result.threshold<0?
-    'Even at a zero price, buying trails '+rival+' by '+amount(-result.threshold)+'. The seller would have to pay the difference.':
+    'Even at a zero price, buying trails '+rival+' by '+gap(-result.threshold)+'. The seller would have to pay the difference.':
     'Buy ties '+rival+' at this price. '+(Math.abs(diff)<1e-9?'The current price is exactly break-even.':
-      'The '+amount(input.price)+' asking price is '+amount(Math.abs(diff))+(diff>0?' below':' above')+' that point.')
+      'The '+amount(input.price)+' asking price is '+gap(Math.abs(diff))+(diff>0?' below':' above')+' that point.')
   drawMap()
   byId('money').replaceChildren()
   for(const p of paths) {
