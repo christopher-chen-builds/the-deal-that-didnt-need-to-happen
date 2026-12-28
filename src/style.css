@@ -1,5 +1,5 @@
 :root {
-  --paper:#f8f6ed; --ink:#21332c; --mid:#526057; --line:#c6c9ba;
+  --paper:#faf4e9; --ink:#27251f; --mid:#625c54; --line:#cec5b4;
   --red:#ba4019; --teal:#087368; --blue:#375ea1;
   --serif:Georgia,'Times New Roman',serif;
   --mono:'SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace;
@@ -240,4 +240,26 @@ footer { padding:20px 0 40px }
 @media(min-width:931px) {
   #live.active { display:block; position:fixed; top:0; right:0; left:0; z-index:2; text-align:center; background:var(--ink); color:var(--paper); padding:10px }
   html { scroll-padding-top:50px }
+}
+
+/* The transaction brief uses the same drafting grid as the module drawing. */
+.intro {
+  background-image:linear-gradient(90deg,var(--paper) 68%,transparent 98%),
+    linear-gradient(#8c6e4519 1px, transparent 1px),linear-gradient(90deg,#8c6e4519 1px,transparent 1px);
+  background-size:100% 100%,18px 18px,18px 18px;
+}
+.intro .eyebrow { color:#943e19 }
+.intro img { margin-right:1.5% }
+header { border-bottom:3px double var(--ink) }
+h1 em { color:#863315 }
+#votes button { border-bottom-style:dashed }
+#votes button:hover,#votes button:focus-visible { background:#f2e7d4 }
+#votes .arrow { justify-self:end; font:20px/1 Arial,sans-serif }
+.pin { border-radius:0; padding:5px 8px }
+.threshold { border-top:3px double var(--ink) }
+@media(max-width:700px) {
+  .intro { background:none }
+  .intro img { margin-right:0 }
+  #votes button { grid-template-columns:18px 1fr 47% 20px }
+  .pin { min-height:34px }
 }
