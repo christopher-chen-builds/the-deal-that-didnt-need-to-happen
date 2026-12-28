@@ -1,0 +1,266 @@
+{
+  "Original case": {
+    "inputs": {
+      "price": 8,
+      "buildDelay": 12,
+      "share": 45,
+      "integration": 1.2,
+      "synergyDelay": 4,
+      "synergy": 0.25,
+      "buildChance": 75,
+      "partnerChance": 90,
+      "buyChance": 80,
+      "rate": 12,
+      "demand": 100
+    },
+    "expected": {
+      "Build": 2.9166627105231635,
+      "Partner": 5.6769619157683895,
+      "Buy": 3.6949617389048175,
+      "Walk away": 0,
+      "threshold": 6.017999823136428
+    }
+  },
+  "Lower purchase price": {
+    "inputs": {
+      "price": 5,
+      "buildDelay": 12,
+      "share": 45,
+      "integration": 1.2,
+      "synergyDelay": 4,
+      "synergy": 0.25,
+      "buildChance": 75,
+      "partnerChance": 90,
+      "buyChance": 80,
+      "rate": 12,
+      "demand": 100
+    },
+    "expected": {
+      "Build": 2.9166627105231635,
+      "Partner": 5.6769619157683895,
+      "Buy": 6.6949617389048175,
+      "Walk away": 0,
+      "threshold": 6.017999823136428
+    }
+  },
+  "Build delay": {
+    "inputs": {
+      "price": 8,
+      "buildDelay": 24,
+      "share": 45,
+      "integration": 1.2,
+      "synergyDelay": 4,
+      "synergy": 0.25,
+      "buildChance": 75,
+      "partnerChance": 90,
+      "buyChance": 80,
+      "rate": 12,
+      "demand": 100
+    },
+    "expected": {
+      "Build": 0.6482778018979571,
+      "Partner": 5.6769619157683895,
+      "Buy": 3.6949617389048175,
+      "Walk away": 0,
+      "threshold": 6.017999823136428
+    }
+  },
+  "Expensive integration": {
+    "inputs": {
+      "price": 8,
+      "buildDelay": 12,
+      "share": 45,
+      "integration": 5,
+      "synergyDelay": 4,
+      "synergy": 0.25,
+      "buildChance": 75,
+      "partnerChance": 90,
+      "buyChance": 80,
+      "rate": 12,
+      "demand": 100
+    },
+    "expected": {
+      "Build": 2.9166627105231635,
+      "Partner": 5.6769619157683895,
+      "Buy": -0.10503826109518322,
+      "Walk away": 0,
+      "threshold": 2.2179998231364273
+    }
+  },
+  "In-house advantage": {
+    "inputs": {
+      "price": 8,
+      "buildDelay": 5,
+      "share": 45,
+      "integration": 1.2,
+      "synergyDelay": 4,
+      "synergy": 0.25,
+      "buildChance": 95,
+      "partnerChance": 90,
+      "buyChance": 80,
+      "rate": 12,
+      "demand": 100
+    },
+    "expected": {
+      "Build": 6.807204716769998,
+      "Partner": 5.6769619157683895,
+      "Buy": 3.6949617389048175,
+      "Walk away": 0,
+      "threshold": 4.88775702213482
+    }
+  },
+  "Low demand": {
+    "inputs": {
+      "price": 8,
+      "buildDelay": 12,
+      "share": 45,
+      "integration": 1.2,
+      "synergyDelay": 4,
+      "synergy": 0.25,
+      "buildChance": 75,
+      "partnerChance": 90,
+      "buyChance": 80,
+      "rate": 12,
+      "demand": 8
+    },
+    "expected": {
+      "Build": -4.182666983158147,
+      "Partner": -0.2818430467385289,
+      "Buy": -8.168403060887615,
+      "Walk away": 0,
+      "threshold": -0.16840306088761436
+    }
+  },
+  "No discount": {
+    "inputs": {
+      "price": 8,
+      "buildDelay": 12,
+      "share": 45,
+      "integration": 1.2,
+      "synergyDelay": 4,
+      "synergy": 0.25,
+      "buildChance": 75,
+      "partnerChance": 90,
+      "buyChance": 80,
+      "rate": 0,
+      "demand": 100
+    },
+    "expected": {
+      "Build": 6.000000000000001,
+      "Partner": 7.8130000000000015,
+      "Buy": 8.0,
+      "Walk away": 0,
+      "threshold": 8.186999999999998
+    }
+  },
+  "No integration": {
+    "inputs": {
+      "price": 8,
+      "buildDelay": 12,
+      "share": 45,
+      "integration": 1.2,
+      "synergyDelay": 4,
+      "synergy": 0.25,
+      "buildChance": 75,
+      "partnerChance": 90,
+      "buyChance": 0,
+      "rate": 12,
+      "demand": 100
+    },
+    "expected": {
+      "Build": 2.9166627105231635,
+      "Partner": 5.6769619157683895,
+      "Buy": -4.641220529696267,
+      "Walk away": 0,
+      "threshold": -2.3181824454646565
+    }
+  },
+  "After horizon": {
+    "inputs": {
+      "price": 8,
+      "buildDelay": 60,
+      "share": 45,
+      "integration": 1.2,
+      "synergyDelay": 60,
+      "synergy": 0.25,
+      "buildChance": 75,
+      "partnerChance": 90,
+      "buyChance": 80,
+      "rate": 12,
+      "demand": 100
+    },
+    "expected": {
+      "Build": -4.8,
+      "Partner": 5.6769619157683895,
+      "Buy": -4.641220529696267,
+      "Walk away": 0,
+      "threshold": -2.3181824454646565
+    }
+  },
+  "No contribution": {
+    "inputs": {
+      "price": 8,
+      "buildDelay": 12,
+      "share": 45,
+      "integration": 8,
+      "synergyDelay": 4,
+      "synergy": 0.25,
+      "buildChance": 75,
+      "partnerChance": 90,
+      "buyChance": 80,
+      "rate": 12,
+      "demand": 0
+    },
+    "expected": {
+      "Build": -4.8,
+      "Partner": -0.8,
+      "Buy": -16.0,
+      "Walk away": 0,
+      "threshold": -8.0
+    }
+  },
+  "Walk tie": {
+    "inputs": {
+      "price": 0,
+      "buildDelay": 12,
+      "share": 45,
+      "integration": 0,
+      "synergyDelay": 4,
+      "synergy": 0.25,
+      "buildChance": 75,
+      "partnerChance": 90,
+      "buyChance": 80,
+      "rate": 12,
+      "demand": 0
+    },
+    "expected": {
+      "Build": -4.8,
+      "Partner": -0.8,
+      "Buy": 0.0,
+      "Walk away": 0,
+      "threshold": 0.0
+    }
+  },
+  "High rate": {
+    "inputs": {
+      "price": 8,
+      "buildDelay": 12,
+      "share": 100,
+      "integration": 1.2,
+      "synergyDelay": 59,
+      "synergy": 0.25,
+      "buildChance": 0,
+      "partnerChance": 90,
+      "buyChance": 80,
+      "rate": 50,
+      "demand": 100
+    },
+    "expected": {
+      "Build": -4.8,
+      "Partner": -0.8,
+      "Buy": -6.647006389117239,
+      "Walk away": 0,
+      "threshold": 1.3529936108827607
+    }
+  }
+}

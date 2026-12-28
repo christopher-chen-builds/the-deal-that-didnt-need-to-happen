@@ -1,0 +1,19 @@
+{
+  "name": "the-deal-that-didnt-need-to-happen",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "author": "Christopher Chen",
+  "license": "MIT",
+  "engines": { "node": ">=22.14" },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node serve.mjs",
+    "test": "npm run build && node --test tests/model.test.mjs && python3 tests/reference.py && node tests/browser.mjs",
+    "capture": "node tests/browser.mjs --capture"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "typescript": "5.9.3"
+  }
+}
