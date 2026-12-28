@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="author" content="Christopher Chen">
+  <meta name="description" content="Build, partner, buy or walk away? Test the price and timing of a fictional software acquisition over five years.">
+  <title>The Deal That Didn’t Need to Happen · Christopher Chen</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div class="signature"><img src="./mark.svg" width="27" height="29" alt="">Christopher Chen</div>
+    <nav aria-label="Case tools">
+      <a id="methodLink" href="#method">How it works <span aria-hidden="true">↘</span></a>
+      <button id="restart" hidden><span aria-hidden="true">↺</span> Start over</button>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <p class="eyebrow"><span></span> A fictional case <b>/</b> 5 years <b>/</b> USD millions</p>
+        <h1>The Deal That <em>Didn’t Need to Happen</em></h1>
+        <p class="deck">A design software company needs a rendering module. Which route creates the most value?</p>
+      </div>
+      <img src="./module.svg" alt="" width="310" height="150">
+    </div>
+    <noscript>This interactive case needs JavaScript to calculate the four paths.</noscript>
+    <section id="ballot" aria-labelledby="question">
+      <div class="choice">
+        <h2 id="question" tabindex="-1">What would you do?</h2>
+        <p>Make a pick to reveal the discounted cash flows.</p>
+        <div id="votes"></div>
+      </div>
+      <div class="timeline">
+        <h3>When the cash starts</h3>
+        <p>Pay upfront at month 0. Each launch earns its first cash at that month’s end.</p>
+        <div id="plan"></div>
+        <p class="note">On success, Build earns $0.30m a month. Partner keeps 55% of the same contribution. Buy keeps $0.10m a month even if the extra $0.25m never arrives.</p>
+      </div>
+    </section>
+    <section id="results" hidden aria-label="Decision analysis">
+      <div id="live" aria-hidden="true"></div>
+      <div class="spread">
+        <div class="figure">
+          <div class="labelrow">
+            <h2 class="eyebrow">Cumulative discounted cash flow</h2>
+            <span id="pick"></span>
+          </div>
+          <h3 id="result" tabindex="-1" aria-live="polite"></h3>
+          <div id="plot"></div>
+          <div class="guide" id="original"></div>
+        </div>
+        <aside aria-label="Scenario controls">
+          <div class="labelrow"><label for="scenario" class="eyebrow">Scenario</label><button id="reset">Restore original</button></div>
+          <select id="scenario"></select>
+          <div id="quick"></div>
+          <button id="more" aria-controls="extra" aria-expanded="false">All assumptions <span aria-hidden="true">＋</span></button>
+          <div id="extra" hidden></div>
+          <p class="pinhelp">Pin a value to keep it across scenarios.</p>
+        </aside>
+        <div class="threshold">
+          <div><h3 class="eyebrow">Break-even price</h3><strong id="ceiling"></strong></div>
+          <p id="explain"></p>
+        </div>
+      </div>
+      <section class="below">
+        <div class="chapter">
+          <h2>Where the decision changes</h2>
+          <p>Each cell shows the highest expected net present value (NPV) at that price and integration delay. Select a cell to try it. Use arrow keys to move between cells.</p>
+        </div>
+        <div class="mapwrap">
+          <div id="map" role="group" aria-label="Purchase price by integration delay. Navigate with arrow keys."></div>
+          <p class="note" id="mapNote"></p>
+        </div>
+      </section>
+      <section class="ledger">
+        <h2>Follow the money</h2>
+        <p>Present values in USD millions. Subtract the upfront cost from standalone cash and expected extra cash to get NPV. Each outcome includes costs.</p>
+        <table>
+          <caption id="basis"></caption>
+          <thead><tr><th scope="col">Route</th><th scope="col">Upfront cost</th><th scope="col">Standalone</th><th scope="col">Expected extra</th><th scope="col">Expected NPV</th><th scope="col">If successful</th><th scope="col">If it fails</th></tr></thead>
+          <tbody id="money"></tbody>
+        </table>
+        <p id="delay" class="note"></p>
+      </section>
+    </section>
+    <details id="method">
+      <summary>How it works <span>Assumptions &amp; sources</span></summary>
+      <div class="methodtext">
+        <div>
+          <h3>Original case</h3>
+          <p>Every amount is fictional, in millions of US dollars. All routes are incremental to walking away at zero. The horizon ends after 60 month-end payments.</p>
+          <p><b>Build</b> costs 4.8 at month 0. From month 13 it earns 0.30 a month with a 75% chance of success.</p>
+          <p><b>Partner</b> costs 0.8 now. From month 3 it keeps 55% of 0.30 in monthly distributable contribution, with 90% success. The 45% share applies to contribution after costs, not sales.</p>
+          <p><b>Buy</b> costs 8 plus 1.2 for integration now. Standalone cash of 0.10 starts at month 1 in both outcomes. From month 5 integration adds 0.25 a month with 80% success. Only that extra benefit is at risk.</p>
+        </div>
+        <div>
+          <h3>Calculation</h3>
+          <p>Use an effective annual rate of 12%. The monthly rate is (1 + annual rate) raised to 1/12, minus 1. Multiply contingent cash by its success probability. Divide each month’s expected cash by (1 + monthly rate) raised to that month’s number. Add these present values and subtract upfront costs once.</p>
+          <p>A delay of 12 means the first payment is in month 13. Demand scales all monthly cash, including standalone cash. Costs stay fixed. The break-even price subtracts integration cost and the best competing NPV, including zero, from the value of both Buy cash streams.</p>
+          <p>Inputs are invented. All results are calculated. No terminal value, taxes, financing, partial success or market data enter this example. It illustrates a decision, without making a recommendation.</p>
+          <p>The distinction between standalone and incremental value follows Aswath Damodaran’s <a href="https://pages.stern.nyu.edu/~adamodar/pdfiles/papers/synergy.pdf" rel="noreferrer">The Value of Synergy</a> (2005). No figures come from the paper.</p>
+        </div>
+      </div>
+    </details>
+  </main>
+  <footer>Independent experiment by Christopher Chen</footer>
+</div>
+</body>
+</html>

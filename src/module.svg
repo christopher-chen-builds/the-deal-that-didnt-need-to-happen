@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 150" fill="none" stroke="#33483f" stroke-width="1.1" stroke-linejoin="round">
+<defs>
+ <pattern id="h" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M-1 1 1-1M0 4 4 0M3 5 5 3" stroke-width=".65"/></pattern>
+ <pattern id="o" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M-1 1 1-1M0 4 4 0M3 5 5 3" stroke="#9b3415" stroke-width=".7"/></pattern>
+ <g id="tile">
+ <path fill="#f8f6ed" d="M0 0 49-24 98 0V16L49 40 0 16Z"/>
+ <path fill="url(#h)" d="M49 24 98 0V16L49 40Z"/>
+ <path d="M0 0 49 24V40M11 0 49-18 87 0 49 18Z"/>
+ </g>
+</defs>
+<g stroke-width=".65" opacity=".75" stroke-dasharray="4 3">
+ <path d="M7 80 165 3M41 107 223 18M71 130 253 41M124 148 297 63M48 42 260 146M10 59 192 148M103 15 300 111M149 6 296 78"/>
+ <path d="M156 34V98M254 34V91M205 58V124M205 10V66"/>
+</g>
+<use href="#tile" x="55" y="70"/>
+<use href="#tile" x="106" y="95"/>
+<use href="#tile" x="157" y="70"/>
+<path d="M157 34 206 10 255 34V50L206 74 157 50Z" stroke="#a03916" fill="#ef7746"/>
+<path d="M206 58 255 34V50L206 74Z" stroke="#a03916" fill="url(#o)"/>
+<path d="M157 34 206 10 255 34 206 58Z" stroke="#a03916" fill="#ffc39d"/>
+<path d="M206 58V74M168 34 206 16 244 34 206 52Z" stroke="#a03916"/>
+<g stroke-width=".9">
+ <path d="M48 94 157 147M46 89V99M154 142V150M267 36V86M263 36H271M263 86H271"/>
+ <path d="M181 33 136 11H87"/><circle cx="181" cy="33" r="2" fill="#33483f"/>
+</g>
+<text x="83" y="14" fill="#33483f" stroke="none" font-family="monospace" font-size="9.5" text-anchor="end" letter-spacing="1">MODULE</text>
+</svg>
