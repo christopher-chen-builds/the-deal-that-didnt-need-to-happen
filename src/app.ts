@@ -111,6 +111,19 @@ for(const k of keys) {
   byId(['price','buildDelay','share'].includes(k)?'quick':'extra').append(box)
 }
 
+// The narrow layout shows price above the scenario controls. Keep native Tab
+// and screen-reader order in sync, including when a device rotates.
+const narrow = matchMedia('(max-width: 930px)')
+const scenarioRow = byId('reset').parentElement!
+function orderControls() {
+  const focused = document.querySelector<HTMLElement>('aside :focus')
+  if (narrow.matches) byId('price').closest('.control')!.after(scenarioRow,preset)
+  else byId('quick').before(scenarioRow,preset)
+  if (focused && focused !== document.activeElement) focused.focus({preventScroll:true})
+}
+narrow.addEventListener('change',orderControls)
+if (narrow.matches) orderControls()
+
 function controls() {
   const values={...base,...cases[scenario]}
   const edited=keys.some(k=>input[k]!==values[k])

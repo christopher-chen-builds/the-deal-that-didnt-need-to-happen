@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {browser} from './chrome.mjs'
+import {phoneKeyboard} from './phone-keyboard.mjs'
 import {listen} from '../serve.mjs'
 
 const capture=process.argv.includes('--capture')
@@ -227,6 +228,7 @@ try {
   assert.equal(await js('Array.from(document.links).every(a=>a.hash?!!document.getElementById(a.hash.slice(1)):a.protocol==="https:")'),true)
   assert.equal(await js('Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0)'),true)
   assert.equal((await fetch(url+'?price=bad')).status,404)
+  await phoneKeyboard(c,url)
   const errors=events.filter(e=>e.method==='Runtime.exceptionThrown'||e.method==='Network.loadingFailed'||
     (e.method==='Log.entryAdded'&&e.params.entry.level==='error')||
     (e.method==='Runtime.consoleAPICalled'&&e.params.type==='error')||
