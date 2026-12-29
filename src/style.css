@@ -263,3 +263,12 @@ h1 em { color:#863315 }
   #votes button { grid-template-columns:18px 1fr 47% 20px }
   .pin { min-height:34px }
 }
+
+.pin { min-width:62px; min-height:32px; font-size:12px; padding-inline:6px }
+.pin:hover { border-color:currentColor }
+#reset { min-height:36px }
+@media (max-width:760px) {
+  .pin, #reset, #methodLink { min-height:40px }
+  input[type=range] { height:38px }
+  select { font-size:16px }
+}

@@ -141,6 +141,8 @@ function controls() {
     pin.setAttribute('aria-pressed',String(pins.has(k)))
     pin.setAttribute('aria-label','Pin '+labels[k].toLowerCase()+' across scenarios')
     pin.textContent=pins.has(k)?'Pinned':'Pin'
+    pin.title=pins.has(k)?'Release this value when switching scenarios':'Keep this value when switching scenarios'
+    pin.setAttribute('aria-describedby','pinhelp')
     byId(k+'Val').textContent=format(k,input[k])
     const hint = k.endsWith('Delay') ? (input[k]===60?'Outside horizon':(k==='synergyDelay'?'Synergy M':'First cash M')+(input[k]+1)):
       k==='share'?'Keep '+(100-input.share)+'%':k==='demand'?'Scales all monthly cash':''
