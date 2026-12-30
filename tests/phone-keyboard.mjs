@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 // Use native keys from the initial ballot. No scripted focus, clicks or value assignments.
 export async function phoneKeyboard(c, url) {
   const {send, js, paint} = c
-  const codes = {Tab:9, Enter:13, Home:36, PageDown:34, ArrowRight:39, ArrowLeft:37}
+  const codes = {Tab:9, Enter:13, Home:36, PageDown:34, ArrowRight:39, ArrowLeft:37, ArrowDown:40}
   async function key(name, count=1, shift=false) {
     const data = {key:name, code:name, windowsVirtualKeyCode:codes[name], modifiers:shift?8:0}
     if (name==='Enter') data.text='\r'
@@ -101,5 +101,49 @@ export async function phoneKeyboard(c, url) {
     await key('ArrowRight')
     await check('Walk away leads by $177','−$177')
     assert.match(await js("document.querySelector('#plot svg').getAttribute('aria-label')"),/Buy ends at −\$177/)
+  }
+
+  // Enter the map by Tab and verify that only activation changes assumptions.
+  const values = () => js("['priceVal','synergyDelayVal'].map(id=>document.getElementById(id).textContent)")
+  async function checkCell(index, expected) {
+    const cell = await js(`(()=>{
+      const buttons=[...document.querySelectorAll('#map button')]
+      const focused=document.activeElement
+      const rect=focused.getBoundingClientRect()
+      return [buttons.indexOf(focused),buttons.filter(b=>b.tabIndex===0).length,
+        focused.tabIndex,focused.matches(':focus-visible'),rect.width>0 && rect.height>0]
+    })()`)
+    assert.deepEqual(cell,[index,1,0,true,true])
+    assert.deepEqual(await values(),expected)
+  }
+  for (const [width,height] of [[390,844],[1440,900]]) {
+    const mobile=width===390
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:mobile?2:1,mobile})
+    await c.open(url)
+    await key('Tab',3)
+    await key('Enter')
+    await tabTo('more')
+    await key('Tab')
+    const original=['$8.00m','4 mo']
+    await checkCell(0,original)
+    await key('ArrowRight',8)
+    await checkCell(8,original)
+    await key('ArrowRight')
+    await checkCell(8,original)
+    await key('Enter')
+    const right=['$12.00m','60 mo']
+    assert.deepEqual(await values(),right)
+    await tabTo('more')
+    await key('Tab')
+    await checkCell(8,right)
+    await key('ArrowDown')
+    await checkCell(17,right)
+    await key('ArrowLeft',8)
+    await checkCell(9,right)
+    await key('ArrowLeft')
+    await checkCell(9,right)
+    await key('Enter')
+    assert.deepEqual(await values(),['$10.00m','0 mo'])
+    console.log('Map edges',width,height,'passed. Arrows kept inputs intact. Enter applied $12m / 60mo and $10m / 0mo.')
   }
 }

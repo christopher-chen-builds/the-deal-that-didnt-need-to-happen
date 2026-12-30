@@ -166,6 +166,9 @@ for (const price of prices) {
       const offset: Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowUp:-delays.length,ArrowDown:delays.length}
       if(!(e.key in offset)) return
       e.preventDefault()
+      // Rows encode different purchase prices; horizontal arrows must stay in that row.
+      const column=index%delays.length
+      if((e.key==='ArrowLeft' && column===0) || (e.key==='ArrowRight' && column===delays.length-1)) return
       cells[index+offset[e.key]]?.btn.focus()
     }
     btn.onclick=()=>{
